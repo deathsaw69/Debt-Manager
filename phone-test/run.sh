@@ -14,4 +14,4 @@ adb install /tmp/dk.apk; curl -sL -o /tmp/dm.apk https://github.com/deathsaw69/D
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --silent playwright > /tmp/npm.log 2>&1 || tail /tmp/npm.log
 command -v convert > /dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick) > /tmp/apt.log 2>&1
 up=$(cut -d. -f1 < /proc/uptime); while [ $(( $(cut -d. -f1 < /proc/uptime) - up )) -lt 100 ]; do sleep 5; done # Play services restarts itself soon after the first start
-node test.js
+node taps.js
