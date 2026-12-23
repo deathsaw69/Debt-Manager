@@ -1,0 +1,3 @@
+// remove my own old test budget from the database, entry by entry
+const c='4X6NJ28Q58Q9Z5QM5GHT',U='https://debt-killer-6514c-default-rtdb.asia-southeast1.firebasedatabase.app/b/'+require('crypto').createHash('sha256').update('dk-id:'+c).digest('hex');
+(async()=>{const j=await(await fetch(U+'.json')).json();console.log('TIDY found',JSON.stringify(Object.fromEntries(Object.entries(j||{}).map(([g,v])=>[g,Object.keys(v)]))));for(const g of['l','e'])for(const k in j?.[g]||{}){const r=await fetch(`${U}/${g}/${k}.json`,{method:'DELETE'});console.log('TIDY removed',g,k,r.status)}console.log('TIDY left',await(await fetch(U+'.json')).text())})();
