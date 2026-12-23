@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
+import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
@@ -120,7 +121,7 @@ public class MainActivity extends Activity {
       String t = getContentResolver().getType(u);
       if (t == null || !t.matches("image/[a-z]+")) t = "image/png";
       shared = "dmIncoming('" + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP) + "','" + t + "')";
-    } catch (Exception e) { shared = null; }
+    } catch (Exception e) { Log.w("DebtManager", "Could not read the shared picture", e); }
   }
 
   private void deliver() {
