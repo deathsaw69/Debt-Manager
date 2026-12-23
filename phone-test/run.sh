@@ -2,7 +2,7 @@ set -uo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 cd "$(dirname "$0")"; IMG="system-images;android-34;google_apis;x86_64"
-(yes | sdkmanager --install emulator platform-tools "$IMG") > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
+for k in 1 2 3 4 5; do (yes | sdkmanager --install emulator platform-tools "$IMG") > /tmp/sdk.log 2>&1; command -v emulator > /dev/null && [ -d "$ANDROID_HOME/system-images/android-34/google_apis/x86_64" ] && break; tail -3 /tmp/sdk.log; sleep 20; done
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force > /tmp/avd.log 2>&1 || tail -5 /tmp/avd.log
 emulator -list-avds; cat /tmp/avd.log | tail -3
 QEMU_AUDIO_DRV=none nohup emulator -avd t -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
