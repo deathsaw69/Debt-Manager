@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Debt Manager</string>
+  <string name="home">HOME_URL</string>
+  <style name="Dark" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#ff000000</item><item name="android:statusBarColor">#ff000000</item><item name="android:navigationBarColor">#ff000000</item><item name="android:colorAccent">#ff00e639</item>
+  </style>
+</resources>

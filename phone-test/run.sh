@@ -1,0 +1,13 @@
+set -uo pipefail
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+cd "$(dirname "$0")"; IMG="system-images;android-34;google_apis;x86_64"
+(yes | sdkmanager --install emulator platform-tools "$IMG") > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
+echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force > /tmp/avd.log 2>&1 || tail -5 /tmp/avd.log
+QEMU_AUDIO_DRV=none nohup emulator -avd t -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' && echo booted || { tail -20 /tmp/emu.log; exit 1; }
+adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
+adb shell input keyevent 82; sleep 8
+curl -sL -o /tmp/dk.apk https://github.com/deathsaw69/Gowri-Debt-Killer/releases/download/app-1/DebtKiller.apk
+adb install /tmp/dk.apk; adb install /tmp/dm.apk; adb shell pm list packages | grep app.debt; adb shell dumpsys package com.google.android.webview | grep versionName | head -1
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --silent playwright > /tmp/npm.log 2>&1 || tail /tmp/npm.log
+node test.js
