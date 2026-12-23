@@ -34,7 +34,7 @@ function capture(stream,done){const type=kind(),parts=[];rec=new MediaRecorder(s
     try{await ctx().decodeAudioData(u.slice().buffer);await DMvoice.set(btoa(s),type.split(';')[0]);draw();tell('Saved. This plays when the money drops below 25%.');speak(false)}catch(e){tell(e?.size?'That recording is too long. Keep it under '+LIMIT+' seconds.':'That recording could not be used. Try again.',1)}};
   rec.start()}
 async function record(){if(rec){stopRec();return}if(!kind()||!navigator.mediaDevices){tell('This browser cannot record. Use an audio file instead.',1);return}
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch{tell('The microphone is blocked. Allow it for this site, then try again.',1);return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch{tell('The microphone is blocked. Allow it '+(window.Phone?"for this app in your phone's settings":'for this site')+', then try again.',1);return}
   quiet=true;fade(0,.05);capture(st,()=>st.getTracks().forEach(t=>t.stop()));let left=LIMIT;$('vrec').textContent='Stop ('+left+')';tell('Recording. Speak now.');recT=setInterval(()=>{if(--left<=0)stopRec();else $('vrec').textContent='Stop ('+left+')'},1000)}
 async function fromFile(f){if(!f)return;try{const b=await ctx().decodeAudioData(await f.arrayBuffer());await ac.resume();tell('Adding it…');const d=ac.createMediaStreamDestination(),n=ac.createBufferSource();n.buffer=b;n.connect(d);capture(d.stream);n.start();setTimeout(stopRec,Math.min(LIMIT,b.duration)*1000+150)}catch{tell('That file is not a sound this phone can open.',1)}}
 
