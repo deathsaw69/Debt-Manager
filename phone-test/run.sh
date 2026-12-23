@@ -12,4 +12,5 @@ adb shell input keyevent 82; sleep 8
 curl -sL -o /tmp/dk.apk https://github.com/deathsaw69/Gowri-Debt-Killer/releases/download/app-1/DebtKiller.apk
 adb install /tmp/dk.apk; adb install /tmp/dm.apk; adb shell pm list packages | grep app.debt; adb shell dumpsys package com.google.android.webview | grep versionName | head -1
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --silent playwright > /tmp/npm.log 2>&1 || tail /tmp/npm.log
+command -v convert > /dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick) > /tmp/apt.log 2>&1
 node test.js

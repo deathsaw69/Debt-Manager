@@ -1,6 +1,6 @@
 const {_android}=require('playwright'),{execSync}=require('child_process'),fs=require('fs');
 const sh=c=>{try{return execSync(c,{encoding:'utf8',maxBuffer:5e7,stdio:['ignore','pipe','pipe']})}catch(e){return'ERR '+String(e.stderr||e.message).slice(0,300)}}, wait=ms=>new Promise(r=>setTimeout(r,ms));
-let n=0;const shot=name=>{n++;sh(`adb exec-out screencap -p > s${n}.png`);sh(`convert s${n}.png -resize 540x -quality 72 s${n}.jpg`);const b=fs.readFileSync(`s${n}.jpg`).toString('base64');for(let i=0;i<b.length;i+=3000)console.log(`@@${String(n).padStart(2,'0')}-${name}@@${b.slice(i,i+3000)}`)};
+let n=0;const shot=name=>{n++;try{sh(`adb exec-out screencap -p > s${n}.png`);sh(`convert s${n}.png -resize 540x -quality 72 s${n}.jpg`);const b=fs.readFileSync(`s${n}.jpg`).toString('base64');for(let i=0;i<b.length;i+=3000)console.log(`@@${String(n).padStart(2,'0')}-${name}@@${b.slice(i,i+3000)}`)}catch(e){console.log('no picture of',name)}};
 const step=async(name,f)=>{try{const r=await f();console.log('STEP',name,':',typeof r==='string'?r:JSON.stringify(r))}catch(e){console.log('STEP',name,'FAILED',String(e.message).split('\n')[0].slice(0,300));shot('failed-'+name)}};
 const top_=()=>(sh('adb shell dumpsys activity activities').match(/topResumedActivity=.*?u0 (\S+)/)||[])[1];
 (async()=>{
