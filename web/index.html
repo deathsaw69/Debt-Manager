@@ -77,6 +77,9 @@ main{padding-bottom:calc(98px + env(safe-area-inset-bottom))}.foot{display:flex;
 .over .add .go{outline:3px dashed var(--hot);outline-offset:4px}
 .say{margin-top:12px;color:var(--soft)}#say:empty{margin:0}.say.bad{color:var(--bad);font-weight:600}
 .draft{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}
+.shot{display:block;width:100%;max-width:360px;min-height:0;padding:0;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;color:var(--hot);font-size:15px}
+.shot i{position:relative;display:block;overflow:hidden}.shot img{position:absolute;left:0;top:0;display:block;width:100%;height:auto}
+.shot span{display:block;padding:11px;border-top:1px solid var(--line);line-height:1.2}
 .draft h3{margin:0 0 12px;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{font-weight:600;font-size:15px;display:grid;gap:4px;align-content:start}.f .w{grid-column:1/-1}
@@ -176,6 +179,13 @@ main{padding-bottom:calc(98px + env(safe-area-inset-bottom))}.foot{display:flex;
 #gx svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round}
 @keyframes lunge{from{transform:scale(.3);opacity:0}}
 @keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+</style>
+<dialog id="whole" aria-label="Full screenshot"><img id="wimg" alt="The screenshot you uploaded"><button id="wx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button></dialog>
+<style>
+#whole{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;overflow:auto;overscroll-behavior:contain}
+#whole img{display:block;margin:0 auto;max-width:100%;max-height:100vh;max-height:100dvh}#whole .long{width:min(100%,560px);max-height:none}#whole .wide{max-width:none;height:70vh}
+#wx{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));width:52px;height:52px;padding:0;border-radius:50%;background:#000;border:2px solid var(--main);color:var(--hot);display:grid;place-items:center}
+#wx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round}
 </style>
 <dialog id="nudge" aria-labelledby="gt"><button id="gx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button><div><p id="gp"></p><p id="gt"></p></div></dialog>
 <style>
@@ -406,6 +416,9 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 /* check-before-saving cards */
 const blank=o=>({id:uidd(),date:today(),amount:'',reason:'',category:'',payee:'',note:'',picked:false,...o});
 function edit(e){if(!drafts.some(d=>d.id===e.id))drafts.unshift({...blank(e),amount:String(e.amount),picked:true,old:true});cards();$('drafts').scrollIntoView({behavior:'smooth',block:'center'})}
+const drop=d=>{drafts=drafts.filter(x=>x!==d);if(d.shot)URL.revokeObjectURL(d.shot.url)};
+const whole=s=>{$('wimg').src=s.url;$('wimg').className=s.w>s.h*1.2?'wide':s.h>s.w*2.5?'long':'';$('whole').showModal();$('whole').scrollTop=0};
+$('whole').onclick=()=>$('whole').close();
 function cards(){
   $('drafts').replaceChildren(...drafts.map(d=>{
     const k=d.id, note=mk('p',{className:'say',role:'status'});
@@ -420,12 +433,13 @@ function cards(){
     re.oninput=()=>{d.reason=re.value;if(!d.picked){const g=guess(re.value);if(g||!d.read){d.category=g;opt.value=g}}marks()};
     opt.onchange=()=>{d.category=opt.value;d.picked=!!opt.value};
     const go=mk('button',{type:'submit',className:'go',textContent:d.old?'Save changes':'Record payment'});
-    const form=mk('form',{className:'draft',noValidate:true},mk('h3',{textContent:d.old?'Edit expense':d.read?'Is this right?':'New expense'}),mk('div',{className:'f'},lr,la,ld,wrap('Category',opt,'w')),note,mk('div',{className:'row'},go,mk('button',{type:'button',textContent:d.old?'Cancel':'Discard',onclick:()=>{drafts=drafts.filter(x=>x!==d);cards()}})));
+    const pic=[];if(d.shot){const{url,w,h,at:[a,b]}=d.shot, i=mk('img',{src:url,alt:''}), v=mk('i',{},i), e=mk('button',{type:'button',className:'shot',onclick:()=>whole(d.shot)},v,mk('span',{textContent:'See full screenshot'}));v.style.aspectRatio=w+'/'+Math.round((b-a)*h);i.style.transform='translateY('+(-a*100).toFixed(2)+'%)';pic.push(e)}
+    const form=mk('form',{className:'draft',noValidate:true},mk('h3',{textContent:d.old?'Edit expense':d.read?'Is this right?':'New expense'}),...pic,mk('div',{className:'f'},lr,la,ld,wrap('Category',opt,'w')),note,mk('div',{className:'row'},go,mk('button',{type:'button',textContent:d.old?'Cancel':'Discard',onclick:()=>{drop(d);cards()}})));
     form.onsubmit=async ev=>{ev.preventDefault();marks();const bad=form.querySelector('.need input');if(bad){bad.focus();return}
       if(!ready){say('Your budget is still opening. Try again in a moment.',1);return}
       go.disabled=true;go.textContent='Saving…';if(!d.old)ping();
       try{const cat=d.category||await sort(d.reason);const e={id:d.id,date:d.date,amount:num(d.amount),reason:d.reason.trim(),category:cat,payee:d.payee||'',at:d.at||Date.now()};
-        const m=cycleOf(e.date), was=pctOf(m);await store.put(e);drafts=drafts.filter(x=>x!==d);form.remove();
+        const m=cycleOf(e.date), was=pctOf(m);await store.put(e);drop(d);form.remove();
         const now=pctOf(m,e);const hit=was==null?null:[25,50,75].find(t=>was>=t&&now<t);if(hit&&!d.old)nudge(hit,now);
         if(m!==cur()&&!drafts.length){month=m===cycleOf(today())?null:m;render()}
         say(saved?'':NOSAVE,!saved);if(!$('nudge').open)toast(rs(e.amount)+' recorded under '+tag(cat));
@@ -460,7 +474,7 @@ async function read(files){
       const cur=String(p.currency||'INR').toUpperCase().slice(0,3), a=num(p.amount), dated=okDate(String(p.date||'')), notes=[];
       if(!dated)notes.push('No date was visible, so this uses today.');
       if(cur!=='INR')notes.push('The screenshot says '+(a>0?inr.format(a):'')+' '+cur+'. Enter the amount in rupees.');
-      return blank({read:true,date:dated?p.date:today(),amount:cur==='INR'&&a>0?String(a):'',reason:p.reason?String(p.reason).slice(0,120):'',payee:p.payee?String(p.payee).slice(0,80):'',category:p.reason&&CATS.includes(p.category)?p.category:'',note:notes.join(' ')})});
+      return blank({shot:p.file&&p.at?{url:URL.createObjectURL(p.file),w:p.size[0],h:p.size[1],at:p.at}:null,read:true,date:dated?p.date:today(),amount:cur==='INR'&&a>0?String(a):'',reason:p.reason?String(p.reason).slice(0,120):'',payee:p.payee?String(p.payee).slice(0,80):'',category:p.reason&&CATS.includes(p.category)?p.category:'',note:notes.join(' ')})});
     drafts=[...got,...drafts];cards();
     const extra=files.length>use.length?' Only the first '+use.length+' screenshots were read.':'';
     if(got.length)say((got.length===1?'Found 1 payment.':'Found '+got.length+' payments.')+(got.length===1?' Check it, then record it.':' Check them, then record each one.')+extra);else say('No payment was found in that screenshot. Try another, or type it in.'+extra,1);
@@ -496,7 +510,7 @@ async function boot(){
   const check=()=>{if(setKnown&&listKnown){clearTimeout(slow);ready=true}render()};
   setDoc=db.doc(base+'/settings');col=db.collection(base+'/lists/expenses');
   setDoc.onSnapshot(s=>{if(s.exists){hasSettings=true;limits={...s.data().limits};cycle=s.data().cycle==='calendar'?'calendar':'pay'}if(s.exists||!s.metadata.fromCache)setKnown=true;check()},lost);
-  col.onSnapshot(s=>{items=s.docs.map(x=>({...x.data(),id:x.id})).filter(e=>okDate(String(e.date))&&typeof e.amount==='number').map(e=>({...e,reason:String(e.reason||''),category:CATS.includes(e.category)?e.category:'Other'}));if(!s.metadata.fromCache||s.size)listKnown=true;check()},lost);
+  col.onSnapshot(s=>{items=s.docs.map(x=>({...x.data(),id:x.id})).filter(e=>okDate(String(e.date))&&typeof e.amount==='number').map(e=>({...e,reason:String(e.reason||'').replace(/^s ?: *(?=\S)/i,''),category:CATS.includes(e.category)?e.category:'Other'}));if(!s.metadata.fromCache||s.size)listKnown=true;check()},lost);
 }
 const start=(d)=>{if(Array.isArray(d?.drafts))drafts=d.drafts;if(/^\d{4}-\d\d$/.test(d?.month||''))month=d.month;render();cards();boot()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({drafts,month}));
