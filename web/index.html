@@ -302,7 +302,7 @@ function render(){
   $('xd').textContent='Average per day, '+days+(days===1?' day':' days')+(end===z?'':' so far');
   $('list').replaceChildren(...list.map(e=>mk('div',{className:'item'},
     mk('span',{textContent:e.reason}),mk('b',{textContent:rs(e.amount)}),
-    mk('small',{textContent:[dm(day(e.date)),tag(e.category),e.payee].filter(Boolean).join(' · ')}),
+    mk('small',{textContent:[dm(day(e.date)),tag(e.category)].filter(Boolean).join(' · ')}),
     mk('div',{},mk('button',{type:'button',className:'bare',textContent:'Edit','aria-label':'Edit '+e.reason,onclick:()=>edit(e)}),mk('button',{type:'button',className:'bare',textContent:'Delete','aria-label':'Delete '+e.reason,onclick:()=>kill(e)})))));
   if(list.length)charts(list,spent,from,end,gap(from,z)+1);
 }
