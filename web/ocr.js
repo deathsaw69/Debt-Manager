@@ -97,6 +97,6 @@ async function read(file,now=new Date()){
   for(const[d,h]of[[A,full.height],[B,small.height]])for(const l of d.lines){const t=l.text,k=[amount&&t.replace(/[^\d.]/g,'').includes(String(amount))&&'a',near(t,note)&&'n',near(t,payee)&&'p',findDate(t,now)&&'d'].filter(Boolean);if(k.length)hits.push({a:l.bbox.y0/h,b:l.bbox.y1/h,k})}
   let top=0,end=Math.min(1,F),won=0;for(const h of hits){const x=hits.filter(o=>o.a>=h.a&&o.b<=h.a+F), n=[...new Set(x.flatMap(o=>o.k))].reduce((n,k)=>n+({a:3,n:3,p:2,d:1})[k],0);if(n>won||n===won&&h.a<top){won=n;top=h.a;end=Math.max(h.b,...x.map(o=>o.b))}}
   if(won){const u=img.width/img.height;top=Math.max(0,top-.05*u);end=Math.min(1,Math.max(end+.05*u,top+.36*u));for(const l of A.lines){const a=l.bbox.y0/full.height,b=l.bbox.y1/full.height;if(a<top&&b>top)top=Math.max(0,a-.02*u);if(a<end&&b>end)end=Math.min(1,b+.02*u)}} // never slice through a line of text
-  return{at:[top,end],size:[img.width,img.height],date:findDate(all,now),amount,currency:'INR',payee:payee||null,reason:note||(g(payee)?payee:null),category:cat||null}}
+  return{at:[top,end],date:findDate(all,now),amount,currency:'INR',payee:payee||null,reason:note||(g(payee)?payee:null),category:cat||null}}
 window.DMread=read;window.DMwarm=()=>load().catch(()=>{});
 })();
